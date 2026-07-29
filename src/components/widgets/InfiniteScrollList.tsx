@@ -8,19 +8,25 @@ export function InfiniteScrollList() {
   const [hasMore, setHasMore] = useState(true)
   const [loading, setLoading] = useState(false)
   const offsetRef = useRef(0)
+  const loadingRef = useRef(false)
+  const initialLoadStartedRef = useRef(false)
 
   function loadMore() {
-    if (loading || !hasMore) return
+    if (loadingRef.current || !hasMore) return
+    loadingRef.current = true
     setLoading(true)
     fetchActivityLog(offsetRef.current, PAGE_SIZE).then((res) => {
       setItems((prev) => [...prev, ...res.items])
       offsetRef.current += res.items.length
       setHasMore(res.hasMore)
+      loadingRef.current = false
       setLoading(false)
     })
   }
 
   useEffect(() => {
+    if (initialLoadStartedRef.current) return
+    initialLoadStartedRef.current = true
     loadMore()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
